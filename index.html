@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MATH RUSH — Pixel Art School Arcade</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="arcade-shell">
+    <!-- MAIN MENU SCREEN -->
+    <section id="screen-menu" class="screen is-active" aria-label="Main Menu">
+      <div class="cabinet-panel menu-card">
+        <div class="logo-slot">
+          <img id="menu-logo-img" class="pixel-img" alt="Math Rush Logo" hidden />
+          <div id="menu-logo-fallback" class="logo-fallback">
+            <span class="logo-kicker">CLASSROOM ARCADE</span>
+            <h1 class="pixel-title">MATH RUSH</h1>
+            <span class="logo-slot-hint">UI SLOT: assets/ui/logo.png</span>
+          </div>
+        </div>
+
+        <div class="menu-highscore-box">
+          <span class="stat-label">HIGH SCORE</span>
+          <strong id="menu-high-score" class="stat-value">0</strong>
+          <span id="menu-stats" class="menu-substats">RUNS: 0 | SOLVED: 0</span>
+        </div>
+
+        <nav class="menu-actions" aria-label="Menu Controls">
+          <button id="btn-play" class="pixel-btn is-primary" type="button">PLAY</button>
+          <button id="btn-howto" class="pixel-btn" type="button">HOW TO PLAY</button>
+          <button id="btn-leaderboard-menu" class="pixel-btn" type="button">LEADERBOARD</button>
+          <button class="pixel-btn is-secondary" data-action="toggle-sound" type="button" aria-pressed="true">
+            SFX: ON
+          </button>
+        </nav>
+
+        <p class="controls-footnote">
+          DESKTOP: ← / → ARROWS &nbsp;|&nbsp; MOBILE: TOUCH &amp; DRAG
+        </p>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY SCREEN -->
+    <section id="screen-game" class="screen" aria-label="Gameplay Area">
+      <div class="game-frame">
+        <!-- TOP HUD BAR -->
+        <header class="hud-top">
+          <div class="hud-stat">
+            <span class="hud-label">SCORE</span>
+            <strong id="hud-score" class="hud-value">0</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">BEST</span>
+            <strong id="hud-high-score" class="hud-value">0</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">DIFF</span>
+            <strong id="hud-level" class="hud-value is-accent">LV 1</strong>
+          </div>
+          <div class="hud-lives-wrap">
+            <span class="hud-label">LIVES</span>
+            <div id="hud-lives" class="hud-lives" aria-label="Lives remaining: 3 of 3"></div>
+          </div>
+          <div class="hud-controls">
+            <button
+              class="pixel-btn is-mini"
+              data-action="toggle-sound"
+              type="button"
+              aria-pressed="true"
+              title="Toggle Sound"
+            >
+              SFX: ON
+            </button>
+            <button id="btn-pause" class="pixel-btn is-mini" type="button" title="Pause (P / Esc)">
+              PAUSE
+            </button>
+          </div>
+        </header>
+
+        <!-- CHALKBOARD QUESTION & SEQUENTIAL ANSWER PANEL -->
+        <section class="chalkboard-panel" aria-live="polite">
+          <div class="question-block">
+            <span class="chalk-tag">SOLVE</span>
+            <div id="hud-question" class="question-text">0 + 0 = ?</div>
+          </div>
+          <div class="answer-block">
+            <span class="chalk-tag">CATCH IN ORDER</span>
+            <div id="hud-answer-slots" class="answer-slots" aria-label="Collected Answer Digits"></div>
+          </div>
+        </section>
+
+        <!-- CANVAS STAGE -->
+        <div class="canvas-stage">
+          <canvas id="game-canvas" width="480" height="640"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAUSE OVERLAY -->
+    <div id="overlay-pause" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+      <div class="cabinet-panel modal-card">
+        <h2 id="pause-title" class="pixel-heading">PAUSED</h2>
+        <p class="modal-copy">Class is on hold. Catch your breath!</p>
+        <div class="menu-actions">
+          <button id="btn-resume" class="pixel-btn is-primary" type="button">RESUME</button>
+          <button id="btn-pause-restart" class="pixel-btn" type="button">RESTART</button>
+          <button class="pixel-btn is-secondary" data-action="toggle-sound" type="button" aria-pressed="true">
+            SFX: ON
+          </button>
+          <button id="btn-pause-menu" class="pixel-btn is-danger" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER OVERLAY -->
+    <div id="overlay-gameover" class="overlay" role="dialog" aria-modal="true" aria-labelledby="gameover-title-fallback" hidden>
+      <div class="cabinet-panel modal-card">
+        <div class="gameover-slot">
+          <img id="gameover-img" class="pixel-img" alt="Game Over" hidden />
+          <h2 id="gameover-title-fallback" class="pixel-heading is-danger">GAME OVER</h2>
+        </div>
+
+        <div id="new-high-badge" class="new-high-badge" hidden>NEW HIGH SCORE!</div>
+
+        <div class="score-summary">
+          <div class="summary-box">
+            <span class="stat-label">FINAL SCORE</span>
+            <strong id="final-score" class="stat-value">0</strong>
+          </div>
+          <div class="summary-box">
+            <span class="stat-label">HIGH SCORE</span>
+            <strong id="final-high-score" class="stat-value">0</strong>
+          </div>
+        </div>
+
+        <!-- LEVEL 3 LEADERBOARD SUBMISSION SLOT -->
+        <div class="leaderboard-submit-box">
+          <label for="player-name-input" class="stat-label">PLAYER NAME (ONLINE SLOT)</label>
+          <div class="name-row">
+            <input
+              id="player-name-input"
+              class="pixel-input"
+              type="text"
+              maxlength="16"
+              placeholder="STUDENT NAME"
+              autocomplete="nickname"
+            />
+            <button id="btn-submit-score" class="pixel-btn is-mini" type="button">SUBMIT</button>
+          </div>
+          <p id="leaderboard-submit-feedback" class="status-note" aria-live="polite"></p>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-play-again" class="pixel-btn is-primary" type="button">PLAY AGAIN</button>
+          <button id="btn-gameover-menu" class="pixel-btn" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOW TO PLAY MODAL -->
+    <div id="modal-howto" class="overlay" role="dialog" aria-modal="true" aria-labelledby="howto-title" hidden>
+      <div class="cabinet-panel modal-card is-wide">
+        <h2 id="howto-title" class="pixel-heading">HOW TO PLAY</h2>
+        <ul class="howto-list">
+          <li><strong>1. READ THE BOARD:</strong> Solve the math equation at the top.</li>
+          <li><strong>2. CATCH IN ORDER:</strong> If the answer is <code>23</code>, catch <code>2</code> first, then <code>3</code>.</li>
+          <li><strong>3. SCORE POINTS:</strong> Completing an answer awards <strong>+10 PTS</strong>.</li>
+          <li><strong>4. PROTECT LIVES:</strong> Catching a wrong digit loses <strong>1 LIFE</strong> and resets your current answer progress.</li>
+          <li><strong>5. MISSED DIGITS:</strong> Letting digits fall past the floor costs <strong>NO LIVES</strong>.</li>
+          <li><strong>6. CONTROLS:</strong> Use <code>←</code> / <code>→</code> on desktop, or touch and drag horizontally on mobile.</li>
+        </ul>
+        <button id="btn-close-howto" class="pixel-btn is-primary" type="button">GOT IT</button>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD MODAL (LEVEL 3 ARCHITECTURE) -->
+    <div id="modal-leaderboard" class="overlay" role="dialog" aria-modal="true" aria-labelledby="leaderboard-title" hidden>
+      <div class="cabinet-panel modal-card is-wide">
+        <h2 id="leaderboard-title" class="pixel-heading">CLASS LEADERBOARD</h2>
+        <p id="leaderboard-status-banner" class="status-note is-info"></p>
+        <ol id="leaderboard-list" class="leaderboard-list"></ol>
+        <button id="btn-close-leaderboard" class="pixel-btn is-primary" type="button">CLOSE</button>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
